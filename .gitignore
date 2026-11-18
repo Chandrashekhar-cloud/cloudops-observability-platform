@@ -1,9 +1,16 @@
+# Python
 __pycache__/
 *.pyc
-.env
 venv/
+
+# Environment variables
+.env
+
+# Application backups
+*.backup
+*.bak
+
+# Monitoring data
 grafana-data/
 prometheus-data/
 loki-data/
-.env
-.env

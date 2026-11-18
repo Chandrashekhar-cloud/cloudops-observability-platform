@@ -2,6 +2,7 @@ groups:
   - name: flask-app-alerts
     rules:
 
+      # Alert 1: Node Exporter Down
       - alert: NodeExporterDown
         expr: up{job="node-exporter"} == 0
         for: 1m
@@ -10,6 +11,7 @@ groups:
         annotations:
           summary: "Node Exporter is down"
 
+      # Alert 2: Flask Application Down
       - alert: AppDown
         expr: up{job="flask-app"} == 0
         for: 1m
@@ -17,3 +19,32 @@ groups:
           severity: critical
         annotations:
           summary: "Flask app is down"
+
+  - name: app-slo-alerts
+    rules:
+
+      # Alert 3: High Error Rate
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(flask_http_request_total{status=~"5.."}[5m]))
+          /
+          sum(rate(flask_http_request_total[5m])) > 0.05
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Error rate above 5% for 2 minutes"
+          description: "Current error ratio: {{ $value | humanizePercentage }}"
+
+      # Alert 4: High P95 Latency
+      - alert: HighLatencyP95
+        expr: |
+          histogram_quantile(0.95,
+            sum(rate(flask_http_request_duration_seconds_bucket[5m])) by (le)
+          ) > 0.5
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "p95 latency above 500ms for 2 minutes"
+          description: "Current p95: {{ $value }}s"
